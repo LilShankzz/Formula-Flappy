@@ -3,12 +3,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#07080c" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Open-Wheel Dash" />
-  <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>Open-Wheel Dash — Mobile Edition</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -290,6 +284,7 @@
     .modal-body {
       flex: 1;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       padding: 10px 2px;
     }
 
@@ -498,7 +493,7 @@
       <div class="title-card">
         <div class="badge">OPEN-WHEEL SERIES</div>
         <div class="title">DRS DASH</div>
-        <div class="subtitle">60 liveries • 8 circuits • Legendary sparkles</div>
+        <div class="subtitle">210 liveries • 8 circuits • Legendary sparkles</div>
         <div class="last-score" id="uiLastScore"></div>
       </div>
 
@@ -675,11 +670,12 @@
       s: 0.6 + Math.random() * 1.1
     }));
 
-    // ---------- 60 SKINS (12 PER RARITY) ----------
+    // ---------- 210 SKINS (42 PER RARITY) ----------
     const RARITY_ORDER = ["common", "uncommon", "rare", "epic", "legendary"];
     const RARITY_WEIGHTS = { common: 50, uncommon: 25, rare: 14, epic: 8, legendary: 3 };
 
     const COMMON_DEFS = [
+      // 12 Original Common Skins
       ["crimson", "Crimson Apex", "#e10600", "#ffffff", "#ffe600"],
       ["papaya", "Citrus Dart", "#ff8000", "#111111", "#00c8ff"],
       ["pine", "Pine Track", "#006f62", "#d6f2e8", "#ff4d6d"],
@@ -691,10 +687,42 @@
       ["ochre", "Ochre Pit", "#c98a2e", "#fff4d6", "#18181b"],
       ["chalk", "Chalk Spec", "#e5e7eb", "#374151", "#e10600"],
       ["kelly", "Meadow Wing", "#2b9348", "#e9f5db", "#ffd166"],
-      ["plum", "Plum Basic", "#6d597a", "#eaac8b", "#ffffff"]
+      ["plum", "Plum Basic", "#6d597a", "#eaac8b", "#ffffff"],
+      // 30 New Common Skins
+      ["c_asphalt", "Asphalt Run", "#343a40", "#adb5bd", "#f8f9fa"],
+      ["c_ruby", "Ruby Chicane", "#a4161a", "#f5f3f4", "#ffd166"],
+      ["c_tangerine", "Tangerine Pit", "#f48c06", "#03071e", "#ffffff"],
+      ["c_olive", "Olive Sector", "#588157", "#dad7cd", "#a3b18a"],
+      ["c_denim", "Denim Dash", "#3d5a80", "#e0fbfc", "#ee6c4d"],
+      ["c_sand", "Sandstone GP", "#ddb892", "#7f5539", "#ede0d4"],
+      ["c_graphite", "Graphite Lap", "#495057", "#ced4da", "#e63946"],
+      ["c_brick", "Brick Yard", "#9b2226", "#e9d8a6", "#ffffff"],
+      ["c_mint", "Mint Primer", "#74c69d", "#1b4332", "#ffffff"],
+      ["c_periwinkle", "Periwinkle Wing", "#7b8cde", "#f0f3ff", "#111111"],
+      ["c_mocha", "Mocha Spec", "#6f4e37", "#f3e5ab", "#18181b"],
+      ["c_fog", "Foggy Start", "#adb5bd", "#212529", "#ff4d6d"],
+      ["c_mustard", "Mustard Turn", "#e9c46a", "#264653", "#ffffff"],
+      ["c_terracotta", "Terracotta Run", "#e76f51", "#264653", "#f4f1de"],
+      ["c_sage", "Sage Line", "#84a98c", "#2f3e46", "#cad2c5"],
+      ["c_navy", "Navy Paddock", "#1d3557", "#a8dadc", "#e63946"],
+      ["c_blush", "Blush Arrow", "#f28482", "#f5cac3", "#3d405b"],
+      ["c_charcoal", "Charcoal Tire", "#2b2d42", "#8d99ae", "#edf2f4"],
+      ["c_lemon", "Lemon Flag", "#f4d35e", "#0d3b66", "#ee964b"],
+      ["c_spruce", "Spruce GP", "#2d6a4f", "#b7e4c7", "#ffffff"],
+      ["c_steel", "Steel Kerb", "#6c757d", "#f8f9fa", "#e10600"],
+      ["c_berry", "Berry Dash", "#9d4edd", "#e0aaff", "#10002b"],
+      ["c_ivory", "Ivory Nose", "#f8f9fa", "#212529", "#e10600"],
+      ["c_clay", "Clay Apex", "#bc6c25", "#fefae0", "#283618"],
+      ["c_teal", "Teal Straight", "#2a9d8f", "#e9c46a", "#264653"],
+      ["c_rose", "Rose Grid", "#e56b6f", "#355070", "#eaac8b"],
+      ["c_ash", "Ash Track", "#8d99ae", "#2b2d42", "#ef233c"],
+      ["c_khaki", "Khaki Aero", "#b7b7a4", "#6b705c", "#18181b"],
+      ["c_sky", "Sky Draft", "#4ea8de", "#ffffff", "#03045e"],
+      ["c_rust", "Rust Chicane", "#ae2012", "#ee9b00", "#001219"]
     ];
 
     const UNCOMMON_DEFS = [
+      // 12 Original Uncommon Skins
       ["cobalt", "Cobalt Sheen", "#263cff", "#00f5d4", "#00f5d4"],
       ["stealth", "Carbon Matte", "#252936", "#ff2a2a", "#ff2a2a"],
       ["sunburst", "Gilded Spec", "#e6a800", "#fff3b0", "#111111"],
@@ -706,10 +734,42 @@
       ["bronze", "Bronze Foil", "#9c6644", "#ede0d4", "#ffd166"],
       ["pewter", "Pewter Run", "#6c757d", "#dee2e6", "#00f5d4"],
       ["jade", "Jade Gloss", "#15aabf", "#c5f6fa", "#ffe066"],
-      ["maroon", "Burgundy Spec", "#7f1d1d", "#fecaca", "#fde047"]
+      ["maroon", "Burgundy Spec", "#7f1d1d", "#fecaca", "#fde047"],
+      // 30 New Uncommon Skins
+      ["u_cobalt_ice", "Cobalt Ice", "#1d4ed8", "#93c5fd", "#ffffff"],
+      ["u_brass", "Brushed Brass", "#b08900", "#ffe066", "#111111"],
+      ["u_silver_arrow", "Silver Sheen", "#ced4da", "#495057", "#00f5d4"],
+      ["u_pine_foil", "Pine Foil", "#14532d", "#86efac", "#fef08a"],
+      ["u_amethyst", "Amethyst Tint", "#6d28d9", "#c4b5fd", "#ffffff"],
+      ["u_crimson_coat", "Crimson Coat", "#991b1b", "#fca5a5", "#ffd447"],
+      ["u_sunset_alloy", "Sunset Alloy", "#ea580c", "#fdba74", "#111111"],
+      ["u_sapphire", "Sapphire Coat", "#1e3a8a", "#60a5fa", "#ffffff"],
+      ["u_nickel", "Nickel Lap", "#64748b", "#e2e8f0", "#38bdf8"],
+      ["u_verdigris", "Verdigris GP", "#0f766e", "#5eead4", "#111111"],
+      ["u_wine", "Wine Metallic", "#701a75", "#f0abfc", "#ffd166"],
+      ["u_ochre_gloss", "Ochre Gloss", "#a16207", "#fde047", "#111111"],
+      ["u_slate_chrome", "Slate Chrome", "#334155", "#94a3b8", "#f43f5e"],
+      ["u_teal_sheen", "Teal Sheen", "#0e7490", "#67e8f9", "#ffffff"],
+      ["u_coral_foil", "Coral Foil", "#be123c", "#fda4af", "#fff1f2"],
+      ["u_moss_metal", "Moss Metal", "#3f6212", "#bef264", "#111111"],
+      ["u_indigo_gloss", "Indigo Gloss", "#312e81", "#818cf8", "#00f5d4"],
+      ["u_champagne", "Champagne Run", "#d4a373", "#fefae0", "#111111"],
+      ["u_gunmetal", "Gunmetal Aero", "#374151", "#d1d5db", "#f59e0b"],
+      ["u_turquoise", "Turquoise Spec", "#0d9488", "#99f6e4", "#ffffff"],
+      ["u_scarlet_foil", "Scarlet Foil", "#b91c1c", "#fecaca", "#111111"],
+      ["u_amber_metal", "Amber Metal", "#b45309", "#fcd34d", "#ffffff"],
+      ["u_plum_gloss", "Plum Gloss", "#581c87", "#d8b4fe", "#fde047"],
+      ["u_arctic_alloy", "Arctic Alloy", "#475569", "#f1f5f9", "#38bdf8"],
+      ["u_cobalt_gold", "Cobalt Gold", "#1e40af", "#fbbf24", "#ffffff"],
+      ["u_jade_foil", "Jade Foil", "#047857", "#6ee7b7", "#ffffff"],
+      ["u_copper_rust", "Copper Rust", "#9a3412", "#fed7aa", "#111111"],
+      ["u_magenta_sheen", "Magenta Sheen", "#9d174d", "#f9a8d4", "#ffffff"],
+      ["u_iron", "Iron Lap", "#52525b", "#e4e4e7", "#ef4444"],
+      ["u_petrol", "Petrol Coat", "#155e75", "#22d3ee", "#111111"]
     ];
 
     const RARE_DEFS = [
+      // 12 Original Rare Skins
       ["synth", "Synth Glow", "#9b5de5", "#00f5d4", "#ff4db8"],
       ["toxic", "Acid Volt", "#39ff14", "#111111", "#111111"],
       ["laser", "Laser Cyan", "#00bbf9", "#ffffff", "#00f5d4"],
@@ -721,10 +781,42 @@
       ["emberglow", "Amber Lamp", "#ff5400", "#ffbd00", "#111111"],
       ["cobaltarc", "Arc Blue", "#3a86ff", "#8ecae6", "#ffffff"],
       ["limebeam", "Lime Ray", "#aacc00", "#ffff3f", "#004b23"],
-      ["ultraglow", "Violet Lamp", "#8338ec", "#ffbe0b", "#ffffff"]
+      ["ultraglow", "Violet Lamp", "#8338ec", "#ffbe0b", "#ffffff"],
+      // 30 New Rare Skins
+      ["r_neon_coral", "Neon Coral", "#ff4d6d", "#ffb3c1", "#111111"],
+      ["r_cyber_lime", "Cyber Lime", "#80ed99", "#22577a", "#ffffff"],
+      ["r_plasma_blue", "Plasma Blue", "#0077b6", "#00f5d4", "#ffffff"],
+      ["r_arcade_pink", "Arcade Pink", "#ff006e", "#ffbe0b", "#3a86ff"],
+      ["r_volt_orange", "Volt Orange", "#fb5607", "#ffbe0b", "#111111"],
+      ["r_hyper_teal", "Hyper Teal", "#00f5d4", "#005f73", "#ffffff"],
+      ["r_electric_red", "Electric Red", "#ff1e42", "#ffffff", "#ffd166"],
+      ["r_glacier_arc", "Glacier Arc", "#90e0ef", "#0077b6", "#03045e"],
+      ["r_neon_grape", "Neon Grape", "#7209b7", "#f72585", "#4cc9f0"],
+      ["r_solar_flare", "Solar Flare", "#ff9f1c", "#ffbf69", "#2ec4b6"],
+      ["r_acid_yellow", "Acid Yellow", "#eeff00", "#111111", "#00f5d4"],
+      ["r_laser_pink", "Laser Pink", "#ff5c8a", "#fff0f3", "#00bbf9"],
+      ["r_midnight_arc", "Midnight Arc", "#3f37c9", "#4cc9f0", "#f72585"],
+      ["r_mint_laser", "Mint Laser", "#52b788", "#d8f3dc", "#ffbe0b"],
+      ["r_turbo_cyan", "Turbo Cyan", "#00b4d8", "#caf0f8", "#ff006e"],
+      ["r_vivid_plum", "Vivid Plum", "#b5179e", "#f72585", "#ffffff"],
+      ["r_amber_volt", "Amber Volt", "#ffb703", "#023047", "#fb8500"],
+      ["r_sky_pulse", "Sky Pulse", "#4cc9f0", "#4361ee", "#ffffff"],
+      ["r_ruby_beam", "Ruby Beam", "#d90429", "#ffccd5", "#ffd166"],
+      ["r_lime_pulse", "Lime Pulse", "#70e000", "#004b23", "#ffff3f"],
+      ["r_cobalt_neon", "Cobalt Neon", "#4361ee", "#72efdd", "#111111"],
+      ["r_peach_glow", "Peach Glow", "#ff758f", "#ffe5ec", "#ffbe0b"],
+      ["r_violet_ray", "Violet Ray", "#9d4edd", "#c77dff", "#00f5d4"],
+      ["r_aqua_beam", "Aqua Beam", "#38b000", "#ccff33", "#111111"],
+      ["r_neon_tangerine", "Neon Tangerine", "#ff6d00", "#ff9e00", "#111111"],
+      ["r_ice_pulse", "Ice Pulse", "#a2d2ff", "#ffafcc", "#ffffff"],
+      ["r_crimson_arc", "Crimson Arc", "#e5383b", "#f5f3f4", "#00f5d4"],
+      ["r_chartreuse", "Chartreuse Ray", "#b5e48c", "#184e77", "#ffffff"],
+      ["r_electric_rose", "Electric Rose", "#ff0a54", "#ff7096", "#ffffff"],
+      ["r_photon_blue", "Photon Blue", "#0096c7", "#ade8f4", "#ffd166"]
     ];
 
     const EPIC_DEFS = [
+      // 12 Original Epic Skins
       ["plasma", "Plasma Spec", "#ff2a85", "#00e5ff", "#ffffff"],
       ["inferno", "Flare Spec", "#ff4500", "#ffd447", "#ffffff"],
       ["venom", "Venom Spec", "#2b9348", "#d4ff00", "#d4ff00"],
@@ -736,22 +828,85 @@
       ["storm", "Thunder Spec", "#4361ee", "#f72585", "#4cc9f0"],
       ["solaris", "Solaris Spec", "#f77f00", "#fcbf49", "#eae2b7"],
       ["eclipse", "Eclipse Spec", "#3d2c8d", "#c996cc", "#ffefd6"],
-      ["crimsonflux", "Flux Spec", "#d90429", "#edf2f4", "#ffb703"]
+      ["crimsonflux", "Flux Spec", "#d90429", "#edf2f4", "#ffb703"],
+      // 30 New Epic Skins
+      ["e_hyperion", "Hyperion Spec", "#ff0054", "#00f5d4", "#ffbe0b"],
+      ["e_nebula", "Nebula Spec", "#240046", "#ff70a6", "#70d6ff"],
+      ["e_tempest", "Tempest Spec", "#003049", "#669bbc", "#fdf0d5"],
+      ["e_wildfire", "Wildfire Spec", "#d00000", "#ffba08", "#ffffff"],
+      ["e_cryoflux", "Cryoflux Spec", "#023e8a", "#90e0ef", "#ffffff"],
+      ["e_biohazard", "Biohazard Spec", "#1b4332", "#ccff33", "#ff006e"],
+      ["e_synthwave", "Synthwave Spec", "#3c096c", "#ff0099", "#00f5d4"],
+      ["e_vortex", "Vortex Spec", "#10002b", "#9d4edd", "#4cc9f0"],
+      ["e_radiance", "Radiance Spec", "#ff7b00", "#ffea00", "#ffffff"],
+      ["e_obsidian", "Obsidian Spec", "#161a1d", "#e5383b", "#ffd166"],
+      ["e_prismflux", "Prismflux Spec", "#3a0ca3", "#f72585", "#4cc9f0"],
+      ["e_emerald_nova", "Emerald Nova", "#004b23", "#70e000", "#ccff33"],
+      ["e_bloodmoon", "Bloodmoon Spec", "#641220", "#e01e37", "#ffbd00"],
+      ["e_cobalt_storm", "Cobalt Storm", "#03045e", "#00b4d8", "#90e0ef"],
+      ["e_quasar", "Quasar Spec", "#560bad", "#b5179e", "#4895ef"],
+      ["e_solstice", "Solstice Spec", "#e85d04", "#faa307", "#fff3b0"],
+      ["e_mirage", "Mirage Spec", "#006d77", "#83c5be", "#ffddd2"],
+      ["e_cyberpunk", "Cyberpunk Spec", "#0b090a", "#ff007f", "#00f5d4"],
+      ["e_valkyrie", "Valkyrie Spec", "#4a4e69", "#f2e9e4", "#ff5c8a"],
+      ["e_titan", "Titan Spec", "#2b2d42", "#ef233c", "#edf2f4"],
+      ["e_zenith", "Zenith Spec", "#005f73", "#94d2bd", "#ee9b00"],
+      ["e_specter", "Specter Spec", "#1f2421", "#dce1de", "#00f5d4"],
+      ["e_ember_nova", "Ember Nova", "#9b2226", "#ca6702", "#e9d8a6"],
+      ["e_polar_glow", "Polar Glow", "#1d3557", "#a8dadc", "#f1faee"],
+      ["e_orchid_flux", "Orchid Flux", "#5a189a", "#e0aaff", "#ff9e00"],
+      ["e_nitro", "Nitro Spec", "#001219", "#00b4d8", "#ffbe0b"],
+      ["e_vampire", "Crimson Veil", "#370617", "#dc2f02", "#ffccd5"],
+      ["e_jade_storm", "Jade Storm", "#0b251b", "#52b788", "#d9ed92"],
+      ["e_hyper_gold", "Hyper Gold", "#3c2f00", "#ffd447", "#ffffff"],
+      ["e_cosmic_rose", "Cosmic Rose", "#590d22", "#ff758f", "#ffccd5"]
     ];
 
     const LEGENDARY_SKINS = [
-      { id: "leg_holo", name: "Opal Prism", rarity: "legendary", body: "#ffd447", stripe: "#00f5d4", helmet: "#ff2a85", rim: "#ffd447", fx: "leg_holo", effect: "Rainbow sparkles on jump", swatch: "linear-gradient(135deg,#ff007f,#ffd447,#00f5d4,#7b2ff7)" },
-      { id: "leg_void", name: "Event Horizon", rarity: "legendary", body: "#140926", stripe: "#4cc9f0", helmet: "#b5179e", rim: "#4cc9f0", fx: "leg_void", effect: "Cyan & violet sparkles on jump", swatch: "radial-gradient(circle,#4cc9f0 0%,#560bad 55%,#090512 100%)" },
-      { id: "leg_prism", name: "Spectrum Core", rarity: "legendary", body: "#f8f9fa", stripe: "#ff0055", helmet: "#00f5d4", rim: "#ffbe0b", fx: "leg_prism", effect: "RGB sparkles on jump", swatch: "linear-gradient(90deg,#ff0055,#ffbe0b,#00f5d4,#3a86ff)" },
-      { id: "leg_galaxy", name: "Comet Weaver", rarity: "legendary", body: "#1b265e", stripe: "#ff70a6", helmet: "#ffd670", rim: "#70d6ff", fx: "leg_galaxy", effect: "Sky & rose sparkles on jump", swatch: "linear-gradient(135deg,#0f1035,#3a0ca3,#70d6ff,#ff70a6)" },
-      { id: "leg_starlight", name: "Sunburst Sovereign", rarity: "legendary", body: "#fff9db", stripe: "#f59f00", helmet: "#ffd43b", rim: "#ffd43b", fx: "leg_starlight", effect: "Ivory & gold sparkles on jump", swatch: "radial-gradient(circle,#ffffff 15%,#ffd43b 65%,#e8590c 100%)" },
-      { id: "leg_chronos", name: "Chrono Gear", rarity: "legendary", body: "#8c5a14", stripe: "#00f5d4", helmet: "#ffd447", rim: "#00f5d4", fx: "leg_chronos", effect: "Teal & bronze sparkles on jump", swatch: "linear-gradient(135deg,#4a2c0a,#b08900,#00f5d4)" },
-      { id: "leg_nova", name: "Supernova Core", rarity: "legendary", body: "#c9184a", stripe: "#ffccd5", helmet: "#ffea00", rim: "#ff7b00", fx: "leg_nova", effect: "Flare yellow & orange sparkles", swatch: "radial-gradient(circle,#ffea00 10%,#ff5400 55%,#590d22 100%)" },
-      { id: "leg_crown", name: "Royal Diadem", rarity: "legendary", body: "#1f2438", stripe: "#ffd166", helmet: "#06d6a0", rim: "#ffd166", fx: "leg_crown", effect: "Gold & mint sparkles on jump", swatch: "linear-gradient(135deg,#1f2438,#ffd166,#06d6a0)" },
-      { id: "leg_frost", name: "Glacier Deity", rarity: "legendary", body: "#caf0f8", stripe: "#00b4d8", helmet: "#ffffff", rim: "#90e0ef", fx: "leg_frost", effect: "Ice cyan & white sparkles", swatch: "linear-gradient(135deg,#ffffff,#90e0ef,#0077b6)" },
-      { id: "leg_dragon", name: "Wyrm Blaze", rarity: "legendary", body: "#370617", stripe: "#ff4500", helmet: "#ffbe0b", rim: "#ff4500", fx: "leg_dragon", effect: "Ember & amber sparkles on jump", swatch: "linear-gradient(135deg,#370617,#dc2f02,#ffbe0b)" },
-      { id: "leg_cyber", name: "Grid Overlord", rarity: "legendary", body: "#090d16", stripe: "#00f5d4", helmet: "#ff007f", rim: "#00f5d4", fx: "leg_cyber", effect: "Cyan & hot-pink sparkles", swatch: "linear-gradient(135deg,#090d16,#00f5d4,#ff007f)" },
-      { id: "leg_aether", name: "Aether Halo", rarity: "legendary", body: "#240046", stripe: "#e0aaff", helmet: "#ffffff", rim: "#c77dff", fx: "leg_aether", effect: "Lilac & purple sparkles on jump", swatch: "linear-gradient(135deg,#240046,#7b2cbf,#e0aaff)" }
+      // 12 Original Legendary Skins
+      { id: "leg_holo", name: "Opal Prism", rarity: "legendary", body: "#ffd447", stripe: "#00f5d4", helmet: "#ff2a85", rim: "#ffd447", fx: "leg_holo", rainbow: true, sparkleColors: ["#ff007f","#ffd447","#00f5d4","#7b2ff7"], effect: "Rainbow sparkles on jump", swatch: "linear-gradient(135deg,#ff007f,#ffd447,#00f5d4,#7b2ff7)" },
+      { id: "leg_void", name: "Event Horizon", rarity: "legendary", body: "#140926", stripe: "#4cc9f0", helmet: "#b5179e", rim: "#4cc9f0", fx: "leg_void", sparkleColors: ["#4cc9f0","#c77dff"], effect: "Cyan & violet sparkles on jump", swatch: "radial-gradient(circle,#4cc9f0 0%,#560bad 55%,#090512 100%)" },
+      { id: "leg_prism", name: "Spectrum Core", rarity: "legendary", body: "#f8f9fa", stripe: "#ff0055", helmet: "#00f5d4", rim: "#ffbe0b", fx: "leg_prism", sparkleColors: ["#ff0055","#ffbe0b","#00f5d4","#3a86ff"], effect: "RGB sparkles on jump", swatch: "linear-gradient(90deg,#ff0055,#ffbe0b,#00f5d4,#3a86ff)" },
+      { id: "leg_galaxy", name: "Comet Weaver", rarity: "legendary", body: "#1b265e", stripe: "#ff70a6", helmet: "#ffd670", rim: "#70d6ff", fx: "leg_galaxy", sparkleColors: ["#70d6ff","#ff70a6"], effect: "Sky & rose sparkles on jump", swatch: "linear-gradient(135deg,#0f1035,#3a0ca3,#70d6ff,#ff70a6)" },
+      { id: "leg_starlight", name: "Sunburst Sovereign", rarity: "legendary", body: "#fff9db", stripe: "#f59f00", helmet: "#ffd43b", rim: "#ffd43b", fx: "leg_starlight", sparkleColors: ["#fff9db","#ffd43b"], effect: "Ivory & gold sparkles on jump", swatch: "radial-gradient(circle,#ffffff 15%,#ffd43b 65%,#e8590c 100%)" },
+      { id: "leg_chronos", name: "Chrono Gear", rarity: "legendary", body: "#8c5a14", stripe: "#00f5d4", helmet: "#ffd447", rim: "#00f5d4", fx: "leg_chronos", sparkleColors: ["#00f5d4","#f4a261"], effect: "Teal & bronze sparkles on jump", swatch: "linear-gradient(135deg,#4a2c0a,#b08900,#00f5d4)" },
+      { id: "leg_nova", name: "Supernova Core", rarity: "legendary", body: "#c9184a", stripe: "#ffccd5", helmet: "#ffea00", rim: "#ff7b00", fx: "leg_nova", sparkleColors: ["#ffea00","#ff5400"], effect: "Flare yellow & orange sparkles", swatch: "radial-gradient(circle,#ffea00 10%,#ff5400 55%,#590d22 100%)" },
+      { id: "leg_crown", name: "Royal Diadem", rarity: "legendary", body: "#1f2438", stripe: "#ffd166", helmet: "#06d6a0", rim: "#ffd166", fx: "leg_crown", sparkleColors: ["#ffd166","#06d6a0"], effect: "Gold & mint sparkles on jump", swatch: "linear-gradient(135deg,#1f2438,#ffd166,#06d6a0)" },
+      { id: "leg_frost", name: "Glacier Deity", rarity: "legendary", body: "#caf0f8", stripe: "#00b4d8", helmet: "#ffffff", rim: "#90e0ef", fx: "leg_frost", sparkleColors: ["#caf0f8","#48cae4"], effect: "Ice cyan & white sparkles", swatch: "linear-gradient(135deg,#ffffff,#90e0ef,#0077b6)" },
+      { id: "leg_dragon", name: "Wyrm Blaze", rarity: "legendary", body: "#370617", stripe: "#ff4500", helmet: "#ffbe0b", rim: "#ff4500", fx: "leg_dragon", sparkleColors: ["#ff4500","#ffd166"], effect: "Ember & amber sparkles on jump", swatch: "linear-gradient(135deg,#370617,#dc2f02,#ffbe0b)" },
+      { id: "leg_cyber", name: "Grid Overlord", rarity: "legendary", body: "#090d16", stripe: "#00f5d4", helmet: "#ff007f", rim: "#00f5d4", fx: "leg_cyber", sparkleColors: ["#00f5d4","#ff007f"], effect: "Cyan & hot-pink sparkles", swatch: "linear-gradient(135deg,#090d16,#00f5d4,#ff007f)" },
+      { id: "leg_aether", name: "Aether Halo", rarity: "legendary", body: "#240046", stripe: "#e0aaff", helmet: "#ffffff", rim: "#c77dff", fx: "leg_aether", sparkleColors: ["#e0aaff","#9d4edd"], effect: "Lilac & purple sparkles on jump", swatch: "linear-gradient(135deg,#240046,#7b2cbf,#e0aaff)" },
+      // 30 New Legendary Skins
+      { id: "leg_phoenix", name: "Phoenix Crest", rarity: "legendary", body: "#4a0e0e", stripe: "#ff9e00", helmet: "#fff3b0", rim: "#ff5400", fx: "leg_phoenix", sparkleColors: ["#ff5400","#ffbe0b","#fff3b0"], effect: "Flame & gold sparkles on jump", swatch: "linear-gradient(135deg,#4a0e0e,#ff5400,#ffbe0b)" },
+      { id: "leg_zeus", name: "Storm Sovereign", rarity: "legendary", body: "#0a192f", stripe: "#64ffda", helmet: "#ffd166", rim: "#64ffda", fx: "leg_zeus", sparkleColors: ["#64ffda","#ffd166","#ffffff"], effect: "Lightning teal & gold sparkles", swatch: "linear-gradient(135deg,#0a192f,#00b4d8,#ffd166)" },
+      { id: "leg_bifrost", name: "Bifrost Apex", rarity: "legendary", body: "#14142b", stripe: "#00f5d4", helmet: "#ff007f", rim: "#ffea00", fx: "leg_bifrost", rainbow: true, sparkleColors: ["#ff007f","#00f5d4","#ffea00"], effect: "Bifrost rainbow sparkles on jump", swatch: "linear-gradient(90deg,#7b2cbf,#00f5d4,#ffea00,#ff007f)" },
+      { id: "leg_sakura", name: "Sakura Myth", rarity: "legendary", body: "#3d1226", stripe: "#ffb3c6", helmet: "#ffffff", rim: "#ff758f", fx: "leg_sakura", sparkleColors: ["#ffb3c6","#ff758f","#ffffff"], effect: "Petal pink & white sparkles", swatch: "linear-gradient(135deg,#3d1226,#ff758f,#ffe5ec)" },
+      { id: "leg_eclipse", name: "Solar Eclipse", rarity: "legendary", body: "#0b090a", stripe: "#ffb703", helmet: "#fb8500", rim: "#ffd166", fx: "leg_eclipse", sparkleColors: ["#ffb703","#fb8500","#ffffff"], effect: "Corona gold & white sparkles", swatch: "radial-gradient(circle,#ffb703 18%,#370617 55%,#0b090a 100%)" },
+      { id: "leg_hydra", name: "Hydra Fang", rarity: "legendary", body: "#062c22", stripe: "#38b000", helmet: "#ccff33", rim: "#00f5d4", fx: "leg_hydra", sparkleColors: ["#38b000","#ccff33","#00f5d4"], effect: "Venom lime & teal sparkles", swatch: "linear-gradient(135deg,#062c22,#38b000,#ccff33)" },
+      { id: "leg_astral", name: "Astral Crown", rarity: "legendary", body: "#10002b", stripe: "#70d6ff", helmet: "#ffd670", rim: "#c77dff", fx: "leg_astral", sparkleColors: ["#70d6ff","#ffd670","#c77dff"], effect: "Starlight blue & gold sparkles", swatch: "linear-gradient(135deg,#10002b,#7b2cbf,#70d6ff)" },
+      { id: "leg_valkyrie", name: "Valkyrie Gold", rarity: "legendary", body: "#f8f9fa", stripe: "#ffd166", helmet: "#00bbf9", rim: "#ffd166", fx: "leg_valkyrie", sparkleColors: ["#ffd166","#00bbf9","#ffffff"], effect: "Ivory, gold & sky sparkles", swatch: "linear-gradient(135deg,#ffffff,#ffd166,#00bbf9)" },
+      { id: "leg_abyss", name: "Abyssal Pearl", rarity: "legendary", body: "#03045e", stripe: "#00f5d4", helmet: "#e0aaff", rim: "#90e0ef", fx: "leg_abyss", sparkleColors: ["#00f5d4","#e0aaff","#90e0ef"], effect: "Pearl cyan & lilac sparkles", swatch: "radial-gradient(circle,#00f5d4 10%,#0077b6 55%,#03045e 100%)" },
+      { id: "leg_inferno", name: "Magma Deity", rarity: "legendary", body: "#1a0000", stripe: "#ff2a00", helmet: "#ffea00", rim: "#ff6d00", fx: "leg_inferno", sparkleColors: ["#ff2a00","#ffea00","#ff6d00"], effect: "Molten red & gold sparkles", swatch: "linear-gradient(135deg,#1a0000,#d00000,#ffea00)" },
+      { id: "leg_lotus", name: "Lotus Prism", rarity: "legendary", body: "#2d004d", stripe: "#ff66c4", helmet: "#00f5d4", rim: "#ff66c4", fx: "leg_lotus", sparkleColors: ["#ff66c4","#00f5d4","#ffffff"], effect: "Pink & aqua sparkles on jump", swatch: "linear-gradient(135deg,#2d004d,#ff66c4,#00f5d4)" },
+      { id: "leg_quartz", name: "Rose Quartz", rarity: "legendary", body: "#ffe5ec", stripe: "#ff4d6d", helmet: "#ffd166", rim: "#ff8fab", fx: "leg_quartz", sparkleColors: ["#ff4d6d","#ff8fab","#ffffff"], effect: "Crystal rose & white sparkles", swatch: "linear-gradient(135deg,#ffffff,#ff8fab,#ff4d6d)" },
+      { id: "leg_emerald_king", name: "Emerald Monarch", rarity: "legendary", body: "#003322", stripe: "#00ff87", helmet: "#ffd447", rim: "#00ff87", fx: "leg_emerald_king", sparkleColors: ["#00ff87","#ffd447","#ffffff"], effect: "Emerald & royal gold sparkles", swatch: "linear-gradient(135deg,#003322,#00ff87,#ffd447)" },
+      { id: "leg_meteor", name: "Meteor Shower", rarity: "legendary", body: "#1b1f3b", stripe: "#ff5c8a", helmet: "#ffbe0b", rim: "#4cc9f0", fx: "leg_meteor", sparkleColors: ["#ff5c8a","#ffbe0b","#4cc9f0"], effect: "Comet pink, gold & cyan sparkles", swatch: "linear-gradient(135deg,#1b1f3b,#ff5c8a,#4cc9f0)" },
+      { id: "leg_titan_core", name: "Titan Core", rarity: "legendary", body: "#212529", stripe: "#00e5ff", helmet: "#ff0054", rim: "#00e5ff", fx: "leg_titan_core", sparkleColors: ["#00e5ff","#ff0054","#ffffff"], effect: "Plasma cyan & crimson sparkles", swatch: "linear-gradient(135deg,#212529,#00e5ff,#ff0054)" },
+      { id: "leg_celestial", name: "Celestial Silk", rarity: "legendary", body: "#1e1b4b", stripe: "#c4b5fd", helmet: "#fde047", rim: "#38bdf8", fx: "leg_celestial", sparkleColors: ["#c4b5fd","#fde047","#38bdf8"], effect: "Nebula violet & gold sparkles", swatch: "linear-gradient(135deg,#1e1b4b,#c4b5fd,#fde047)" },
+      { id: "leg_diamond", name: "Diamond Apex", rarity: "legendary", body: "#e0fbfc", stripe: "#00bbf9", helmet: "#ffffff", rim: "#98c1d9", fx: "leg_diamond", sparkleColors: ["#ffffff","#e0fbfc","#00bbf9"], effect: "Diamond white & blue sparkles", swatch: "radial-gradient(circle,#ffffff 20%,#90e0ef 65%,#0077b6 100%)" },
+      { id: "leg_oni", name: "Crimson Oni", rarity: "legendary", body: "#2b0000", stripe: "#ff0040", helmet: "#ffffff", rim: "#ff0040", fx: "leg_oni", sparkleColors: ["#ff0040","#ffffff","#ffba08"], effect: "Scarlet & white sparkles", swatch: "linear-gradient(135deg,#2b0000,#ff0040,#ffffff)" },
+      { id: "leg_solarpunk", name: "Solarpunk Wing", rarity: "legendary", body: "#064e3b", stripe: "#fde047", helmet: "#34d399", rim: "#fde047", fx: "leg_solarpunk", sparkleColors: ["#fde047","#34d399","#a7f3d0"], effect: "Sun gold & mint sparkles", swatch: "linear-gradient(135deg,#064e3b,#34d399,#fde047)" },
+      { id: "leg_vapor", name: "Vaporwave God", rarity: "legendary", body: "#2e1065", stripe: "#ff71ce", helmet: "#01cdfe", rim: "#05ffa1", fx: "leg_vapor", sparkleColors: ["#ff71ce","#01cdfe","#05ffa1"], effect: "Retro pink, cyan & mint sparkles", swatch: "linear-gradient(135deg,#ff71ce,#01cdfe,#05ffa1)" },
+      { id: "leg_aurora_crown", name: "Borealis Crown", rarity: "legendary", body: "#022c22", stripe: "#2dd4bf", helmet: "#a78bfa", rim: "#4ade80", fx: "leg_aurora_crown", sparkleColors: ["#2dd4bf","#a78bfa","#4ade80"], effect: "Aurora teal & violet sparkles", swatch: "linear-gradient(135deg,#022c22,#2dd4bf,#a78bfa)" },
+      { id: "leg_crimson_gold", name: "Imperial Apex", rarity: "legendary", body: "#7f1d1d", stripe: "#fbbf24", helmet: "#fef3c7", rim: "#fbbf24", fx: "leg_crimson_gold", sparkleColors: ["#fbbf24","#fef3c7","#ef4444"], effect: "Imperial gold & ruby sparkles", swatch: "linear-gradient(135deg,#7f1d1d,#ef4444,#fbbf24)" },
+      { id: "leg_nebula_rose", name: "Nebula Rose", rarity: "legendary", body: "#4c0519", stripe: "#fb7185", helmet: "#f472b6", rim: "#e879f9", fx: "leg_nebula_rose", sparkleColors: ["#fb7185","#f472b6","#e879f9"], effect: "Rose & magenta sparkles", swatch: "linear-gradient(135deg,#4c0519,#fb7185,#e879f9)" },
+      { id: "leg_midnight_sun", name: "Midnight Sun", rarity: "legendary", body: "#0f172a", stripe: "#f97316", helmet: "#facc15", rim: "#38bdf8", fx: "leg_midnight_sun", sparkleColors: ["#f97316","#facc15","#38bdf8"], effect: "Amber, gold & sky sparkles", swatch: "linear-gradient(135deg,#0f172a,#f97316,#facc15)" },
+      { id: "leg_cobalt_king", name: "Cobalt Sovereign", rarity: "legendary", body: "#172554", stripe: "#3b82f6", helmet: "#fde047", rim: "#60a5fa", fx: "leg_cobalt_king", sparkleColors: ["#3b82f6","#fde047","#60a5fa"], effect: "Royal blue & gold sparkles", swatch: "linear-gradient(135deg,#172554,#3b82f6,#fde047)" },
+      { id: "leg_opal_fire", name: "Opal Fire", rarity: "legendary", body: "#fff7ed", stripe: "#fb923c", helmet: "#06b6d4", rim: "#f43f5e", fx: "leg_opal_fire", sparkleColors: ["#fb923c","#06b6d4","#f43f5e"], effect: "Fire opal sparkles on jump", swatch: "linear-gradient(135deg,#fff7ed,#fb923c,#06b6d4,#f43f5e)" },
+      { id: "leg_hyper_prism", name: "Hyper Prism", rarity: "legendary", body: "#111827", stripe: "#22d3ee", helmet: "#f472b6", rim: "#a3e635", fx: "leg_hyper_prism", rainbow: true, sparkleColors: ["#22d3ee","#f472b6","#a3e635","#facc15"], effect: "Hyper rainbow sparkles on jump", swatch: "linear-gradient(90deg,#22d3ee,#f472b6,#a3e635,#facc15)" },
+      { id: "leg_star_forge", name: "Star Forge", rarity: "legendary", body: "#1c1917", stripe: "#f59e0b", helmet: "#fef08a", rim: "#38bdf8", fx: "leg_star_forge", sparkleColors: ["#f59e0b","#fef08a","#38bdf8"], effect: "Forged gold & cyan sparkles", swatch: "linear-gradient(135deg,#1c1917,#f59e0b,#38bdf8)" },
+      { id: "leg_zenith_halo", name: "Zenith Halo", rarity: "legendary", body: "#312e81", stripe: "#a5b4fc", helmet: "#ffffff", rim: "#f472b6", fx: "leg_zenith_halo", sparkleColors: ["#a5b4fc","#ffffff","#f472b6"], effect: "Halo indigo & pink sparkles", swatch: "radial-gradient(circle,#ffffff 10%,#a5b4fc 50%,#312e81 100%)" },
+      { id: "leg_omega", name: "Omega Prime", rarity: "legendary", body: "#09090b", stripe: "#facc15", helmet: "#00f5d4", rim: "#ff0055", fx: "leg_omega", sparkleColors: ["#facc15","#00f5d4","#ff0055","#ffffff"], effect: "Omega prism sparkles on jump", swatch: "linear-gradient(135deg,#09090b,#ff0055,#facc15,#00f5d4)" }
     ];
 
     const SKINS = [
@@ -983,22 +1138,14 @@
       car.vy = FLAP_FORCE * 0.72;
     }
 
-    function getLegendarySparkleColor(fx, idx, tick) {
-      switch (fx) {
-        case "leg_holo": return `hsl(${(tick * 0.25 + idx * 42) % 360},95%,62%)`;
-        case "leg_void": return idx % 2 === 0 ? "#4cc9f0" : "#c77dff";
-        case "leg_prism": return ["#ff0055", "#ffbe0b", "#00f5d4", "#3a86ff"][idx % 4];
-        case "leg_galaxy": return idx % 2 === 0 ? "#70d6ff" : "#ff70a6";
-        case "leg_starlight": return idx % 2 === 0 ? "#fff9db" : "#ffd43b";
-        case "leg_chronos": return idx % 2 === 0 ? "#00f5d4" : "#f4a261";
-        case "leg_nova": return idx % 2 === 0 ? "#ffea00" : "#ff5400";
-        case "leg_crown": return idx % 2 === 0 ? "#ffd166" : "#06d6a0";
-        case "leg_frost": return idx % 2 === 0 ? "#caf0f8" : "#48cae4";
-        case "leg_dragon": return idx % 2 === 0 ? "#ff4500" : "#ffd166";
-        case "leg_cyber": return idx % 2 === 0 ? "#00f5d4" : "#ff007f";
-        case "leg_aether": return idx % 2 === 0 ? "#e0aaff" : "#9d4edd";
-        default: return "#ffb703";
+    function getLegendarySparkleColor(skin, idx, tick) {
+      if (skin.rainbow) {
+        return `hsl(${(tick * 0.25 + idx * 42) % 360},95%,62%)`;
       }
+      if (skin.sparkleColors && skin.sparkleColors.length) {
+        return skin.sparkleColors[idx % skin.sparkleColors.length];
+      }
+      return "#ffb703";
     }
 
     function flap() {
@@ -1014,7 +1161,7 @@
       const tick = Date.now();
       for (let i = 0; i < count; i++) {
         const color = isLeg
-          ? getLegendarySparkleColor(skin.fx, i, tick)
+          ? getLegendarySparkleColor(skin, i, tick)
           : (i % 2 === 0 ? "#ffb703" : "#e10600");
         particles.push({
           x: car.x - 22 + (isLeg ? (Math.random() - 0.5) * 28 : 0),
@@ -1454,11 +1601,6 @@
       requestAnimationFrame(loop);
     }
     loop();
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      });
-    }
   </script>
 </body>
 </html>
