@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#07080c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Open-Wheel Dash" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>Open-Wheel Dash — Mobile Edition</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: #07080c;
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow: hidden;
+      user-select: none;
+    }
+    .phone {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      height: 100vh;
+      max-height: 760px;
+      background: #12151e;
+      border: 3px solid #2a2e3d;
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(225, 6, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+    }
+    @media (max-width: 460px) {
+      .phone { border: none; border-radius: 0; max-height: none; }
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: #0b0e18;
+      touch-action: manipulation;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .pill {
+      background: rgba(11, 14, 24, 0.86);
+      border: 1.5px solid rgba(255,255,255,0.14);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      backdrop-filter: blur(6px);
+      pointer-events: auto;
+    }
+    .pill.trophy { border-color: #f5b700; color: #ffd447; }
+    .pill.best { border-color: #e10600; color: #fff; }
+    .pill.score-live {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      top: 10px;
+      font-size: 20px;
+      padding: 4px 18px;
+      border-color: #e10600;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.1;
+    }
+    .speed-sub {
+      font-size: 9px;
+      font-weight: 900;
+      color: #ffd447;
+      letter-spacing: 0.6px;
+    }
+
+    /* Scene Shift Toast */
+    .scene-toast {
+      position: absolute;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(11, 14, 24, 0.88);
+      border: 1.5px solid rgba(255,255,255,0.22);
+      color: #fff;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      z-index: 12;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      white-space: nowrap;
+    }
+    .scene-toast.show { opacity: 1; }
+
+    /* Main Menu Overlay */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 68px 20px 22px;
+      z-index: 8;
+      background: linear-gradient(180deg, rgba(11,14,24,0.35) 0%, rgba(11,14,24,0.65) 100%);
+    }
+    .overlay.hidden { display: none; }
+
+    .title-card {
+      text-align: center;
+      margin-top: 22px;
+    }
+    .badge {
+      display: inline-block;
+      background: #e10600;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 1.4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .title {
+      font-size: 36px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      text-shadow: 0 6px 24px rgba(225,6,0,0.45);
+      line-height: 1.05;
+    }
+    .subtitle {
+      font-size: 12px;
+      color: #b4bccf;
+      margin-top: 8px;
+      font-weight: 600;
+    }
+    .last-score {
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #ffd447;
+    }
+
+    .menu-actions {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 15px 18px;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      transition: transform 0.08s ease, filter 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary {
+      background: linear-gradient(135deg, #ff1e1e, #b80000);
+      color: #fff;
+      box-shadow: 0 10px 26px rgba(225,6,0,0.45);
+      font-size: 18px;
+      padding: 17px;
+    }
+    .btn-chest {
+      background: linear-gradient(135deg, #ffd447, #d98200);
+      color: #141006;
+      box-shadow: 0 8px 22px rgba(245,183,0,0.3);
+    }
+    .btn-danger {
+      background: linear-gradient(135deg, #8b1e24, #4e0d12);
+      color: #ffd6d6;
+      border: 1px solid rgba(255, 90, 90, 0.35);
+      font-size: 14px;
+      padding: 13px;
+    }
+    .nav-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .nav-btn {
+      background: rgba(16, 20, 32, 0.92);
+      border: 1.5px solid rgba(255,255,255,0.12);
+      border-radius: 14px;
+      padding: 10px 4px;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .nav-btn .ico { font-size: 18px; }
+    .nav-btn.chest-nav { border-color: rgba(245,183,0,0.65); color: #ffd447; }
+
+    /* Modal Panels */
+    .modal {
+      position: absolute;
+      inset: 0;
+      background: rgba(8, 10, 18, 0.96);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      backdrop-filter: blur(8px);
+    }
+    .modal.hidden { display: none; }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .modal-head h2 {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+    }
+    .close-btn {
+      background: rgba(255,255,255,0.1);
+      border: none;
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 10px 0 4px;
+      scrollbar-width: none;
+    }
+    .filter-row::-webkit-scrollbar { display: none; }
+    .filter-chip {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #c8cddb;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .filter-chip.active {
+      background: #e10600;
+      border-color: #ff4d4d;
+      color: #fff;
+    }
+    .modal-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 2px;
+    }
+
+    /* Garage Preview */
+    .preview-box {
+      background: radial-gradient(circle at 50% 60%, #242b42, #10131d);
+      border: 1.5px solid rgba(255,255,255,0.1);
+      border-radius: 16px;
+      padding: 12px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .preview-box canvas {
+      width: 100%;
+      height: 110px;
+      background: transparent;
+      border-radius: 10px;
+    }
+    .preview-name { font-size: 17px; font-weight: 900; margin-top: 4px; }
+    .preview-effect { font-size: 11px; color: #a7b0c6; margin-top: 2px; }
+
+    /* Skin Grid */
+    .skin-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .skin-card {
+      background: #171b28;
+      border: 2px solid rgba(255,255,255,0.1);
+      border-radius: 14px;
+      padding: 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+      transition: transform 0.08s ease;
+    }
+    .skin-card:active { transform: scale(0.97); }
+    .skin-card.equipped { border-color: #00e676; box-shadow: 0 0 14px rgba(0,230,118,0.28); }
+    .skin-card.locked { opacity: 0.48; }
+    .swatch {
+      height: 36px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+    .skin-name { font-size: 12px; font-weight: 800; }
+    .rarity-tag {
+      display: inline-block;
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 6px;
+      width: fit-content;
+    }
+    .r-common { background: #3b4254; color: #d8deee; }
+    .r-uncommon { background: #164e36; color: #4dff9e; }
+    .r-rare { background: #123c69; color: #5ec8ff; }
+    .r-epic { background: #4a1c6b; color: #e082ff; }
+    .r-legendary { background: linear-gradient(90deg, #ffae00, #ff2a5f); color: #fff; }
+
+    .equipped-badge {
+      position: absolute;
+      top: 6px; right: 6px;
+      background: #00e676;
+      color: #081c10;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    /* Settings List */
+    .settings-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .setting-row {
+      background: #171b28;
+      border: 1.5px solid rgba(255,255,255,0.1);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .setting-title { font-size: 14px; font-weight: 800; }
+    .setting-sub { font-size: 11px; color: #9aa0b0; margin-top: 2px; }
+    .toggle-btn {
+      min-width: 72px;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .toggle-btn.on { background: #00e676; color: #07190f; }
+    .toggle-btn.off { background: #2c3142; color: #9aa0b0; }
+    .reset-note {
+      font-size: 11px;
+      color: #ff9e9e;
+      text-align: center;
+      margin-top: 6px;
+      min-height: 16px;
+    }
+
+    /* Chest View */
+    .chest-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      height: 100%;
+      gap: 16px;
+    }
+    .chest-icon {
+      font-size: 92px;
+      filter: drop-shadow(0 12px 26px rgba(245,183,0,0.4));
+      transition: transform 0.2s ease;
+    }
+    .chest-icon.shake {
+      animation: shake 0.45s ease-in-out infinite;
+    }
+    @keyframes shake {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-10deg) scale(1.06); }
+      75% { transform: rotate(10deg) scale(1.06); }
+    }
+    .reward-card {
+      background: #171b28;
+      border: 2px solid #ffd447;
+      border-radius: 16px;
+      padding: 16px;
+      width: 100%;
+      max-width: 280px;
+      display: none;
+    }
+    .reward-card.show { display: block; animation: pop 0.28s ease; }
+    @keyframes pop {
+      from { transform: scale(0.75); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .odds-bar {
+      font-size: 11px;
+      color: #a5aec4;
+      background: rgba(255,255,255,0.05);
+      padding: 10px 12px;
+      border-radius: 12px;
+      width: 100%;
+      line-height: 1.5;
+    }
+
+    /* Game Over Toast */
+    .crash-banner {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 15;
+      pointer-events: none;
+    }
+    .crash-banner.hidden { display: none; }
+    .crash-card {
+      background: rgba(11,14,24,0.92);
+      border: 2.5px solid #e10600;
+      border-radius: 16px;
+      padding: 20px 30px;
+      text-align: center;
+      box-shadow: 0 18px 45px rgba(0,0,0,0.65);
+    }
+    .crash-card .flag { color: #e10600; font-size: 12px; font-weight: 900; letter-spacing: 1px; }
+    .crash-card .big { font-size: 30px; font-weight: 900; margin: 4px 0; }
+    .crash-card .earned { color: #ffd447; font-size: 14px; font-weight: 800; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <canvas id="game" width="420" height="720"></canvas>
+
+    <!-- Top Currency Bar -->
+    <div class="topbar">
+      <div class="pill trophy">🏆 <span id="uiTrophies">0</span></div>
+      <div class="pill score-live" id="uiLiveScore">
+        <span id="uiScoreNum">0</span>
+        <span class="speed-sub" id="uiSpeedLabel">SPD 1.0x</span>
+      </div>
+      <div class="pill best">BEST <span id="uiBest">0</span></div>
+    </div>
+
+    <div class="scene-toast" id="sceneToast">SECTOR SHIFT: NIGHT CIRCUIT</div>
+
+    <!-- Main Menu -->
+    <div class="overlay" id="menuOverlay">
+      <div class="title-card">
+        <div class="badge">OPEN-WHEEL SERIES</div>
+        <div class="title">DRS DASH</div>
+        <div class="subtitle">60 liveries • 8 circuits • Legendary sparkles</div>
+        <div class="last-score" id="uiLastScore"></div>
+      </div>
+
+      <div class="menu-actions">
+        <button class="btn btn-primary" id="btnStart">▶ START RACE</button>
+        <div class="nav-row">
+          <button class="nav-btn" id="btnGarage"><span class="ico">🏎️</span>GARAGE</button>
+          <button class="nav-btn chest-nav" id="btnChest"><span class="ico">🎁</span>CHEST 25🏆</button>
+          <button class="nav-btn" id="btnIndex"><span class="ico">📖</span>INDEX</button>
+          <button class="nav-btn" id="btnSettings"><span class="ico">⚙️</span>AUDIO</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Crash Banner -->
+    <div class="crash-banner hidden" id="crashBanner">
+      <div class="crash-card">
+        <div class="flag">RED FLAG — DNF</div>
+        <div class="big">CRASHED!</div>
+        <div class="earned" id="uiEarned">+0 🏆 Trophies</div>
+      </div>
+    </div>
+
+    <!-- Garage Modal -->
+    <div class="modal hidden" id="garageModal">
+      <div class="modal-head">
+        <h2>🏎️ Garage</h2>
+        <button class="close-btn" data-close="garageModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="preview-box">
+          <canvas id="previewCanvas" width="320" height="110"></canvas>
+          <div class="preview-name" id="previewName">Crimson Apex</div>
+          <div class="preview-effect" id="previewEffect">Default jump boost</div>
+        </div>
+        <div class="skin-grid" id="garageGrid"></div>
+      </div>
+    </div>
+
+    <!-- Chest Modal -->
+    <div class="modal hidden" id="chestModal">
+      <div class="modal-head">
+        <h2>🎁 Pit Crate</h2>
+        <button class="close-btn" data-close="chestModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="chest-stage">
+          <div class="chest-icon" id="chestIcon">🎁</div>
+          <div class="reward-card" id="rewardCard">
+            <div class="rarity-tag" id="rewardRarity" style="margin:0 auto 8px;">COMMON</div>
+            <div class="swatch" id="rewardSwatch" style="height:44px;margin-bottom:8px;"></div>
+            <div style="font-size:18px;font-weight:900;" id="rewardName">Skin Name</div>
+            <div style="font-size:12px;color:#ffd447;margin-top:4px;font-weight:800;" id="rewardStatus">NEW SKIN!</div>
+          </div>
+          <button class="btn btn-chest" id="btnOpenChest" style="width:100%;max-width:280px;">
+            OPEN CRATE — 25 🏆
+          </button>
+          <div class="odds-bar">
+            <b>Drop Rates:</b> Common 50% • Uncommon 25% • Rare 14% • Epic 8% • Legendary 3%<br/>
+            Duplicates refund <b>+5 🏆</b>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Skin Index Modal -->
+    <div class="modal hidden" id="indexModal">
+      <div class="modal-head">
+        <h2>📖 Index <span id="indexCount" style="font-size:13px;color:#9aa0b0;"></span></h2>
+        <button class="close-btn" data-close="indexModal">✕</button>
+      </div>
+      <div class="filter-row" id="indexFilters">
+        <button class="filter-chip active" data-filter="all">ALL</button>
+        <button class="filter-chip" data-filter="common">COMMON</button>
+        <button class="filter-chip" data-filter="uncommon">UNCOMMON</button>
+        <button class="filter-chip" data-filter="rare">RARE</button>
+        <button class="filter-chip" data-filter="epic">EPIC</button>
+        <button class="filter-chip" data-filter="legendary">LEGENDARY</button>
+      </div>
+      <div class="modal-body">
+        <div class="skin-grid" id="indexGrid"></div>
+      </div>
+    </div>
+
+    <!-- Settings / Audio & Vibration Modal -->
+    <div class="modal hidden" id="settingsModal">
+      <div class="modal-head">
+        <h2>⚙️ Audio & Controls</h2>
+        <button class="close-btn" data-close="settingsModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="settings-list">
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Master Sound</div>
+              <div class="setting-sub">Global audio output</div>
+            </div>
+            <button class="toggle-btn on" id="toggleSound">ON</button>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Sound Effects</div>
+              <div class="setting-sub">Jumps, trophies, crashes & clicks</div>
+            </div>
+            <button class="toggle-btn on" id="toggleSfx">ON</button>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Soundtrack</div>
+              <div class="setting-sub">Synth race loop (mute/unmute)</div>
+            </div>
+            <button class="toggle-btn on" id="toggleMusic">ON</button>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Vibrations</div>
+              <div class="setting-sub">Haptic feedback on supported devices</div>
+            </div>
+            <button class="toggle-btn on" id="toggleVibe">ON</button>
+          </div>
+          <button class="btn btn-danger" id="btnResetData">🗑️ RESET ALL SAVE DATA</button>
+          <div class="reset-note" id="resetNote"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- DYNAMIC SCENES (NO-REPEAT SHUFFLE CYCLE) ----------
+    const SCENES = [
+      { id: "night", name: "NIGHT CIRCUIT", sky: ["#0b0e18", "#192036", "#2a1b2d"], light: "rgba(255,255,255,0.14)", stand: "#111521", standLine: "rgba(255,255,255,0.06)", barrier: "#2b2f3c", stripeA: "#e10600", stripeB: "#f4f4f6", capBorder: "#e10600", kerbA: "#e10600", kerbB: "#f8f9fa", road: "#1d1f27", lane: "rgba(255,255,255,0.45)", weather: "none" },
+      { id: "coastal", name: "COASTAL SUNSET", sky: ["#2c1038", "#9c2f5b", "#ff8a4c"], light: "rgba(255,214,150,0.22)", stand: "#261529", standLine: "rgba(255,210,170,0.12)", barrier: "#3c2635", stripeA: "#e10600", stripeB: "#fff3e6", capBorder: "#ff9f1c", kerbA: "#e10600", kerbB: "#fff3e6", road: "#231b24", lane: "rgba(255,230,200,0.5)", weather: "none" },
+      { id: "dunes", name: "DUNE DUSK", sky: ["#1a1423", "#6b3e26", "#d9822b"], light: "rgba(255,200,100,0.2)", stand: "#2e1f14", standLine: "rgba(255,200,120,0.1)", barrier: "#4a3324", stripeA: "#ff9f1c", stripeB: "#fff8e7", capBorder: "#ffb703", kerbA: "#ff9f1c", kerbB: "#fff8e7", road: "#29201a", lane: "rgba(255,220,160,0.45)", weather: "dust" },
+      { id: "downpour", name: "DOWNPOUR TRACK", sky: ["#101820", "#22333f", "#3a4d5c"], light: "rgba(180,220,255,0.14)", stand: "#16222c", standLine: "rgba(190,220,245,0.08)", barrier: "#2e3d49", stripeA: "#00a8e8", stripeB: "#e6f2f8", capBorder: "#4cc9f0", kerbA: "#0077b6", kerbB: "#e6f2f8", road: "#161d24", lane: "rgba(190,225,255,0.45)", weather: "rain" },
+      { id: "neoncity", name: "NEON DISTRICT", sky: ["#0c041a", "#26084a", "#660066"], light: "rgba(255,0,200,0.2)", stand: "#140626", standLine: "rgba(0,245,212,0.18)", barrier: "#241038", stripeA: "#ff0099", stripeB: "#00f5d4", capBorder: "#00f5d4", kerbA: "#ff0099", kerbB: "#00f5d4", road: "#120c1c", lane: "rgba(0,245,212,0.55)", weather: "none" },
+      { id: "highlands", name: "HIGHLAND DAWN", sky: ["#16324f", "#3e78b2", "#a2d2ff"], light: "rgba(255,255,255,0.25)", stand: "#1f354d", standLine: "rgba(255,255,255,0.15)", barrier: "#2c4966", stripeA: "#00b4d8", stripeB: "#ffffff", capBorder: "#90e0ef", kerbA: "#0096c7", kerbB: "#f8f9fa", road: "#222b36", lane: "rgba(255,255,255,0.65)", weather: "snow" },
+      { id: "timber", name: "TIMBER VALLEY", sky: ["#081c15", "#1b4332", "#40916c"], light: "rgba(180,255,200,0.16)", stand: "#0b251b", standLine: "rgba(150,240,180,0.1)", barrier: "#1e3a2f", stripeA: "#d9ed92", stripeB: "#1b4332", capBorder: "#95d5b2", kerbA: "#52b788", kerbB: "#f1faee", road: "#17211d", lane: "rgba(217,237,146,0.5)", weather: "none" },
+      { id: "boardwalk", name: "BOARDWALK GLOW", sky: ["#2b1055", "#7597de", "#ff758f"], light: "rgba(255,190,220,0.24)", stand: "#2d1a4a", standLine: "rgba(112,214,255,0.16)", barrier: "#3d255e", stripeA: "#ff5c8a", stripeB: "#72efdd", capBorder: "#72efdd", kerbA: "#ff5c8a", kerbB: "#72efdd", road: "#221a2e", lane: "rgba(114,239,221,0.55)", weather: "none" }
+    ];
+
+    let sceneQueue = [];
+    let currentScene = SCENES[0];
+    let sceneToastTimer = null;
+
+    function refillSceneQueue() {
+      sceneQueue = [...SCENES];
+      for (let i = sceneQueue.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [sceneQueue[i], sceneQueue[j]] = [sceneQueue[j], sceneQueue[i]];
+      }
+      if (currentScene && sceneQueue[0].id === currentScene.id && sceneQueue.length > 1) {
+        [sceneQueue[0], sceneQueue[sceneQueue.length - 1]] = [sceneQueue[sceneQueue.length - 1], sceneQueue[0]];
+      }
+    }
+
+    function nextScene(showToast = true) {
+      if (sceneQueue.length === 0) refillSceneQueue();
+      currentScene = sceneQueue.shift();
+      if (showToast) {
+        const toast = document.getElementById("sceneToast");
+        toast.textContent = `SECTOR SHIFT: ${currentScene.name}`;
+        toast.style.borderColor = currentScene.capBorder;
+        toast.classList.add("show");
+        clearTimeout(sceneToastTimer);
+        sceneToastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
+      }
+    }
+    refillSceneQueue();
+    nextScene(false);
+
+    const weatherDrops = Array.from({ length: 45 }, () => ({
+      x: Math.random() * 420,
+      y: Math.random() * 720,
+      s: 0.6 + Math.random() * 1.1
+    }));
+
+    // ---------- 60 SKINS (12 PER RARITY) ----------
+    const RARITY_ORDER = ["common", "uncommon", "rare", "epic", "legendary"];
+    const RARITY_WEIGHTS = { common: 50, uncommon: 25, rare: 14, epic: 8, legendary: 3 };
+
+    const COMMON_DEFS = [
+      ["crimson", "Crimson Apex", "#e10600", "#ffffff", "#ffe600"],
+      ["papaya", "Citrus Dart", "#ff8000", "#111111", "#00c8ff"],
+      ["pine", "Pine Track", "#006f62", "#d6f2e8", "#ff4d6d"],
+      ["alloy", "Raw Alloy", "#bfc7d5", "#00d2be", "#111111"],
+      ["cobaltlite", "Azure Line", "#0078ff", "#ff5ca8", "#ffffff"],
+      ["garnet", "Garnet GP", "#b81427", "#f7e1d7", "#ffffff"],
+      ["coral", "Coral Drift", "#ff6b6b", "#ffe66d", "#1d3557"],
+      ["slate", "Slate Grid", "#4f5d75", "#bfc0c0", "#ef8354"],
+      ["ochre", "Ochre Pit", "#c98a2e", "#fff4d6", "#18181b"],
+      ["chalk", "Chalk Spec", "#e5e7eb", "#374151", "#e10600"],
+      ["kelly", "Meadow Wing", "#2b9348", "#e9f5db", "#ffd166"],
+      ["plum", "Plum Basic", "#6d597a", "#eaac8b", "#ffffff"]
+    ];
+
+    const UNCOMMON_DEFS = [
+      ["cobalt", "Cobalt Sheen", "#263cff", "#00f5d4", "#00f5d4"],
+      ["stealth", "Carbon Matte", "#252936", "#ff2a2a", "#ff2a2a"],
+      ["sunburst", "Gilded Spec", "#e6a800", "#fff3b0", "#111111"],
+      ["emerald", "Emerald Glint", "#0ca678", "#c3fae8", "#ffd43b"],
+      ["titanium", "Titanium Dust", "#868e96", "#f8f9fa", "#339af0"],
+      ["copper", "Copper Wire", "#c85a32", "#ffd8a8", "#18181b"],
+      ["rosealloy", "Rose Metal", "#d6336c", "#fcc2d7", "#ffffff"],
+      ["steelblue", "Steel Blue", "#1c7ed6", "#a5d8ff", "#ffe066"],
+      ["bronze", "Bronze Foil", "#9c6644", "#ede0d4", "#ffd166"],
+      ["pewter", "Pewter Run", "#6c757d", "#dee2e6", "#00f5d4"],
+      ["jade", "Jade Gloss", "#15aabf", "#c5f6fa", "#ffe066"],
+      ["maroon", "Burgundy Spec", "#7f1d1d", "#fecaca", "#fde047"]
+    ];
+
+    const RARE_DEFS = [
+      ["synth", "Synth Glow", "#9b5de5", "#00f5d4", "#ff4db8"],
+      ["toxic", "Acid Volt", "#39ff14", "#111111", "#111111"],
+      ["laser", "Laser Cyan", "#00bbf9", "#ffffff", "#00f5d4"],
+      ["magenta", "Neon Rose", "#f15bb5", "#fee440", "#ffffff"],
+      ["volt", "Solar Pulse", "#fee440", "#111111", "#ff0055"],
+      ["iceviper", "Cryo Beam", "#48cae4", "#caf0f8", "#03045e"],
+      ["orchid", "Orchid Arc", "#c77dff", "#e0aaff", "#10002b"],
+      ["mintturbo", "Mint Surge", "#06d6a0", "#ffffff", "#073b4c"],
+      ["emberglow", "Amber Lamp", "#ff5400", "#ffbd00", "#111111"],
+      ["cobaltarc", "Arc Blue", "#3a86ff", "#8ecae6", "#ffffff"],
+      ["limebeam", "Lime Ray", "#aacc00", "#ffff3f", "#004b23"],
+      ["ultraglow", "Violet Lamp", "#8338ec", "#ffbe0b", "#ffffff"]
+    ];
+
+    const EPIC_DEFS = [
+      ["plasma", "Plasma Spec", "#ff2a85", "#00e5ff", "#ffffff"],
+      ["inferno", "Flare Spec", "#ff4500", "#ffd447", "#ffffff"],
+      ["venom", "Venom Spec", "#2b9348", "#d4ff00", "#d4ff00"],
+      ["ultraviolet", "UV Spec", "#7209b7", "#4cc9f0", "#f72585"],
+      ["aurora", "Aurora Spec", "#00b4d8", "#80ffdb", "#ffffff"],
+      ["magma", "Magma Spec", "#9d0208", "#ffba08", "#ffba08"],
+      ["cybernova", "Nova Spec", "#3f37c9", "#4895ef", "#4cc9f0"],
+      ["phantom", "Phantom Spec", "#212529", "#ff5400", "#ffbd00"],
+      ["storm", "Thunder Spec", "#4361ee", "#f72585", "#4cc9f0"],
+      ["solaris", "Solaris Spec", "#f77f00", "#fcbf49", "#eae2b7"],
+      ["eclipse", "Eclipse Spec", "#3d2c8d", "#c996cc", "#ffefd6"],
+      ["crimsonflux", "Flux Spec", "#d90429", "#edf2f4", "#ffb703"]
+    ];
+
+    const LEGENDARY_SKINS = [
+      { id: "leg_holo", name: "Opal Prism", rarity: "legendary", body: "#ffd447", stripe: "#00f5d4", helmet: "#ff2a85", rim: "#ffd447", fx: "leg_holo", effect: "Rainbow sparkles on jump", swatch: "linear-gradient(135deg,#ff007f,#ffd447,#00f5d4,#7b2ff7)" },
+      { id: "leg_void", name: "Event Horizon", rarity: "legendary", body: "#140926", stripe: "#4cc9f0", helmet: "#b5179e", rim: "#4cc9f0", fx: "leg_void", effect: "Cyan & violet sparkles on jump", swatch: "radial-gradient(circle,#4cc9f0 0%,#560bad 55%,#090512 100%)" },
+      { id: "leg_prism", name: "Spectrum Core", rarity: "legendary", body: "#f8f9fa", stripe: "#ff0055", helmet: "#00f5d4", rim: "#ffbe0b", fx: "leg_prism", effect: "RGB sparkles on jump", swatch: "linear-gradient(90deg,#ff0055,#ffbe0b,#00f5d4,#3a86ff)" },
+      { id: "leg_galaxy", name: "Comet Weaver", rarity: "legendary", body: "#1b265e", stripe: "#ff70a6", helmet: "#ffd670", rim: "#70d6ff", fx: "leg_galaxy", effect: "Sky & rose sparkles on jump", swatch: "linear-gradient(135deg,#0f1035,#3a0ca3,#70d6ff,#ff70a6)" },
+      { id: "leg_starlight", name: "Sunburst Sovereign", rarity: "legendary", body: "#fff9db", stripe: "#f59f00", helmet: "#ffd43b", rim: "#ffd43b", fx: "leg_starlight", effect: "Ivory & gold sparkles on jump", swatch: "radial-gradient(circle,#ffffff 15%,#ffd43b 65%,#e8590c 100%)" },
+      { id: "leg_chronos", name: "Chrono Gear", rarity: "legendary", body: "#8c5a14", stripe: "#00f5d4", helmet: "#ffd447", rim: "#00f5d4", fx: "leg_chronos", effect: "Teal & bronze sparkles on jump", swatch: "linear-gradient(135deg,#4a2c0a,#b08900,#00f5d4)" },
+      { id: "leg_nova", name: "Supernova Core", rarity: "legendary", body: "#c9184a", stripe: "#ffccd5", helmet: "#ffea00", rim: "#ff7b00", fx: "leg_nova", effect: "Flare yellow & orange sparkles", swatch: "radial-gradient(circle,#ffea00 10%,#ff5400 55%,#590d22 100%)" },
+      { id: "leg_crown", name: "Royal Diadem", rarity: "legendary", body: "#1f2438", stripe: "#ffd166", helmet: "#06d6a0", rim: "#ffd166", fx: "leg_crown", effect: "Gold & mint sparkles on jump", swatch: "linear-gradient(135deg,#1f2438,#ffd166,#06d6a0)" },
+      { id: "leg_frost", name: "Glacier Deity", rarity: "legendary", body: "#caf0f8", stripe: "#00b4d8", helmet: "#ffffff", rim: "#90e0ef", fx: "leg_frost", effect: "Ice cyan & white sparkles", swatch: "linear-gradient(135deg,#ffffff,#90e0ef,#0077b6)" },
+      { id: "leg_dragon", name: "Wyrm Blaze", rarity: "legendary", body: "#370617", stripe: "#ff4500", helmet: "#ffbe0b", rim: "#ff4500", fx: "leg_dragon", effect: "Ember & amber sparkles on jump", swatch: "linear-gradient(135deg,#370617,#dc2f02,#ffbe0b)" },
+      { id: "leg_cyber", name: "Grid Overlord", rarity: "legendary", body: "#090d16", stripe: "#00f5d4", helmet: "#ff007f", rim: "#00f5d4", fx: "leg_cyber", effect: "Cyan & hot-pink sparkles", swatch: "linear-gradient(135deg,#090d16,#00f5d4,#ff007f)" },
+      { id: "leg_aether", name: "Aether Halo", rarity: "legendary", body: "#240046", stripe: "#e0aaff", helmet: "#ffffff", rim: "#c77dff", fx: "leg_aether", effect: "Lilac & purple sparkles on jump", swatch: "linear-gradient(135deg,#240046,#7b2cbf,#e0aaff)" }
+    ];
+
+    const SKINS = [
+      ...COMMON_DEFS.map(([id, name, body, stripe, helmet]) => ({
+        id, name, rarity: "common", body, stripe, helmet, rim: body, fx: "default",
+        effect: "Default jump boost", swatch: `linear-gradient(135deg,${body},#161922)`
+      })),
+      ...UNCOMMON_DEFS.map(([id, name, body, stripe, helmet]) => ({
+        id, name, rarity: "uncommon", body, stripe, helmet, rim: stripe, fx: "default",
+        effect: "Default jump boost", swatch: `linear-gradient(135deg,${body},${stripe})`
+      })),
+      ...RARE_DEFS.map(([id, name, body, stripe, helmet]) => ({
+        id, name, rarity: "rare", body, stripe, helmet, rim: stripe, fx: "default",
+        effect: "Default jump boost", swatch: `linear-gradient(135deg,${body},${stripe})`
+      })),
+      ...EPIC_DEFS.map(([id, name, body, stripe, helmet]) => ({
+        id, name, rarity: "epic", body, stripe, helmet, rim: stripe, fx: "default",
+        effect: "Default jump boost", swatch: `linear-gradient(135deg,${body},${stripe},#111)`
+      })),
+      ...LEGENDARY_SKINS
+    ];
+
+    const CRATE_COST = 25;
+    const SCENE_SHIFT_EVERY = 18;
+    const TROPHY_COIN_VALUE = 1;
+    const DUPLICATE_REFUND = 5;
+
+    // ---------- SAVE DATA & SETTINGS ----------
+    let trophies = Number(localStorage.getItem("ow_trophies") || 25);
+    let best = Number(localStorage.getItem("ow_best") || 0);
+    let unlocked = JSON.parse(localStorage.getItem("ow_unlocked") || '["crimson"]');
+    let equippedId = localStorage.getItem("ow_equipped") || "crimson";
+    let settings = JSON.parse(localStorage.getItem("ow_settings") || '{"sound":true,"sfx":true,"music":true,"vibe":true}');
+    let indexFilter = "all";
+    let resetArmed = false;
+
+    function saveData() {
+      localStorage.setItem("ow_trophies", String(trophies));
+      localStorage.setItem("ow_best", String(best));
+      localStorage.setItem("ow_unlocked", JSON.stringify(unlocked));
+      localStorage.setItem("ow_equipped", equippedId);
+      localStorage.setItem("ow_settings", JSON.stringify(settings));
+      updateTopUI();
+      syncSettingsUI();
+    }
+
+    function getSkin(id) {
+      return SKINS.find(s => s.id === id) || SKINS[0];
+    }
+
+    function isLegendaryFx(fx) {
+      return fx.startsWith("leg_");
+    }
+
+    // ---------- AUDIO & HAPTICS ----------
+    let audioCtx = null;
+    function ensureAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function vibrate(pattern) {
+      if (!settings.vibe) return;
+      try {
+        if (navigator.vibrate) navigator.vibrate(pattern);
+      } catch (_) {}
+    }
+
+    function playSfx(kind) {
+      if (!settings.sound || !settings.sfx) return;
+      try {
+        ensureAudio();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (kind === "jump") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.exponentialRampToValueAtTime(510, now + 0.09);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.start(now); osc.stop(now + 0.09);
+        } else if (kind === "coin") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(880, now);
+          osc.frequency.exponentialRampToValueAtTime(1380, now + 0.11);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+          osc.start(now); osc.stop(now + 0.11);
+        } else if (kind === "gate") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(620, now);
+          osc.frequency.exponentialRampToValueAtTime(860, now + 0.07);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.start(now); osc.stop(now + 0.07);
+        } else if (kind === "crash") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(160, now);
+          osc.frequency.exponentialRampToValueAtTime(42, now + 0.32);
+          gain.gain.setValueAtTime(0.13, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+          osc.start(now); osc.stop(now + 0.32);
+        } else if (kind === "click") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(540, now);
+          osc.frequency.exponentialRampToValueAtTime(720, now + 0.04);
+          gain.gain.setValueAtTime(0.045, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+          osc.start(now); osc.stop(now + 0.045);
+        } else if (kind === "chest") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.exponentialRampToValueAtTime(1046, now + 0.28);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now); osc.stop(now + 0.28);
+        }
+      } catch (_) {}
+    }
+
+    const MUSIC_NOTES = [220, 261.63, 329.63, 392, 329.63, 293.66, 261.63, 329.63];
+    let musicStep = 0;
+    setInterval(() => {
+      if (!settings.sound || !settings.music) return;
+      try {
+        if (!audioCtx || audioCtx.state !== "running") return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        const freq = MUSIC_NOTES[musicStep % MUSIC_NOTES.length] * (state === "playing" ? 1.5 : 1);
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.022, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.23);
+        musicStep++;
+      } catch (_) {}
+    }, 260);
+
+    // ---------- DOM REFS ----------
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width;
+    const H = canvas.height;
+    const GROUND_H = 74;
+
+    const uiTrophies = document.getElementById("uiTrophies");
+    const uiBest = document.getElementById("uiBest");
+    const uiLiveScore = document.getElementById("uiLiveScore");
+    const uiScoreNum = document.getElementById("uiScoreNum");
+    const uiSpeedLabel = document.getElementById("uiSpeedLabel");
+    const uiLastScore = document.getElementById("uiLastScore");
+    const menuOverlay = document.getElementById("menuOverlay");
+    const crashBanner = document.getElementById("crashBanner");
+    const uiEarned = document.getElementById("uiEarned");
+
+    function updateTopUI() {
+      uiTrophies.textContent = trophies;
+      uiBest.textContent = best;
+    }
+    updateTopUI();
+
+    // ---------- GAME STATE & DIFFICULTY ----------
+    const GRAVITY = 0.42;
+    const FLAP_FORCE = -7.6;
+    const PIPE_W = 68;
+    const BASE_SPEED = 3.0;
+    const BASE_GAP = 172;
+    const BASE_SPAWN = 96;
+
+    function getDifficulty() {
+      const speed = Math.min(5.8, BASE_SPEED + score * 0.07);
+      const gap = Math.max(122, BASE_GAP - score * 1.15);
+      const spawnEvery = Math.max(58, Math.round(BASE_SPAWN - score * 0.95));
+      return { speed, gap, spawnEvery };
+    }
+
+    let state = "menu";
+    let frame = 0;
+    let spawnTimer = 0;
+    let score = 0;
+    let runTrophies = 0;
+    let pipes = [];
+    let coins = [];
+    let particles = [];
+    let scrollX = 0;
+    let flashAlpha = 0;
+    let returnTimer = 0;
+
+    const car = { x: 96, y: H / 2 - 40, vy: 0, angle: 0, boostTimer: 0 };
+
+    function resetGame() {
+      car.y = H / 2 - 40;
+      car.vy = 0;
+      car.angle = 0;
+      car.boostTimer = 0;
+      pipes = [];
+      coins = [];
+      particles = [];
+      score = 0;
+      runTrophies = 0;
+      frame = 0;
+      spawnTimer = 24;
+      flashAlpha = 0;
+      returnTimer = 0;
+    }
+
+    function startRace() {
+      ensureAudio();
+      playSfx("click");
+      resetGame();
+      nextScene(true);
+      state = "playing";
+      menuOverlay.classList.add("hidden");
+      crashBanner.classList.add("hidden");
+      uiLiveScore.style.display = "flex";
+      uiScoreNum.textContent = "0";
+      uiSpeedLabel.textContent = "SPD 1.0x";
+      car.vy = FLAP_FORCE * 0.72;
+    }
+
+    function getLegendarySparkleColor(fx, idx, tick) {
+      switch (fx) {
+        case "leg_holo": return `hsl(${(tick * 0.25 + idx * 42) % 360},95%,62%)`;
+        case "leg_void": return idx % 2 === 0 ? "#4cc9f0" : "#c77dff";
+        case "leg_prism": return ["#ff0055", "#ffbe0b", "#00f5d4", "#3a86ff"][idx % 4];
+        case "leg_galaxy": return idx % 2 === 0 ? "#70d6ff" : "#ff70a6";
+        case "leg_starlight": return idx % 2 === 0 ? "#fff9db" : "#ffd43b";
+        case "leg_chronos": return idx % 2 === 0 ? "#00f5d4" : "#f4a261";
+        case "leg_nova": return idx % 2 === 0 ? "#ffea00" : "#ff5400";
+        case "leg_crown": return idx % 2 === 0 ? "#ffd166" : "#06d6a0";
+        case "leg_frost": return idx % 2 === 0 ? "#caf0f8" : "#48cae4";
+        case "leg_dragon": return idx % 2 === 0 ? "#ff4500" : "#ffd166";
+        case "leg_cyber": return idx % 2 === 0 ? "#00f5d4" : "#ff007f";
+        case "leg_aether": return idx % 2 === 0 ? "#e0aaff" : "#9d4edd";
+        default: return "#ffb703";
+      }
+    }
+
+    function flap() {
+      if (state !== "playing") return;
+      car.vy = FLAP_FORCE;
+      car.boostTimer = 10;
+      playSfx("jump");
+      vibrate(12);
+
+      const skin = getSkin(equippedId);
+      const isLeg = isLegendaryFx(skin.fx);
+      const count = isLeg ? 14 : 5;
+      const tick = Date.now();
+      for (let i = 0; i < count; i++) {
+        const color = isLeg
+          ? getLegendarySparkleColor(skin.fx, i, tick)
+          : (i % 2 === 0 ? "#ffb703" : "#e10600");
+        particles.push({
+          x: car.x - 22 + (isLeg ? (Math.random() - 0.5) * 28 : 0),
+          y: car.y + (Math.random() - 0.5) * (isLeg ? 20 : 8),
+          vx: -2.2 - Math.random() * 3.2,
+          vy: (Math.random() - 0.5) * (isLeg ? 4.2 : 2.4),
+          life: isLeg ? 22 + Math.random() * 12 : 16 + Math.random() * 8,
+          color,
+          size: isLeg ? 3 + Math.random() * 3.5 : 3 + Math.random() * 2.5,
+          sparkle: isLeg
+        });
+      }
+    }
+
+    function spawnPipeAndCoin(gap) {
+      const minTop = 90;
+      const maxTop = H - GROUND_H - gap - 95;
+      const topH = Math.floor(Math.random() * (maxTop - minTop + 1)) + minTop;
+      pipes.push({ x: W + 10, topH, bottomY: topH + gap, passed: false });
+      coins.push({ x: W + 10 + PIPE_W / 2, y: topH + gap / 2, r: 14, collected: false, bob: Math.random() * Math.PI * 2 });
+    }
+
+    function triggerCrash() {
+      state = "gameover";
+      flashAlpha = 0.72;
+      returnTimer = 78;
+      uiLiveScore.style.display = "none";
+      uiEarned.textContent = `+${runTrophies} 🏆 Trophies`;
+      crashBanner.classList.remove("hidden");
+      uiLastScore.textContent = `LAST RACE: ${score}  •  +${runTrophies} 🏆`;
+      saveData();
+      playSfx("crash");
+      vibrate([60, 40, 90]);
+    }
+
+    function update() {
+      if (state === "menu") {
+        scrollX = (scrollX + 1.5) % 48;
+        car.y = H / 2 - 40 + Math.sin(Date.now() * 0.005) * 10;
+        car.angle = Math.sin(Date.now() * 0.005) * 0.08;
+        return;
+      }
+
+      if (state === "gameover") {
+        if (flashAlpha > 0) flashAlpha -= 0.04;
+        returnTimer--;
+        if (returnTimer <= 0) {
+          crashBanner.classList.add("hidden");
+          menuOverlay.classList.remove("hidden");
+          resetGame();
+          state = "menu";
+        }
+        return;
+      }
+
+      const diff = getDifficulty();
+      frame++;
+      scrollX = (scrollX + diff.speed) % 48;
+
+      car.vy += GRAVITY;
+      car.y += car.vy;
+      car.angle = Math.max(-0.48, Math.min(0.85, car.vy * 0.068));
+      if (car.boostTimer > 0) car.boostTimer--;
+
+      spawnTimer--;
+      if (spawnTimer <= 0) {
+        spawnPipeAndCoin(diff.gap);
+        spawnTimer = diff.spawnEvery;
+      }
+
+      for (const p of pipes) {
+        p.x -= diff.speed;
+        if (!p.passed && p.x + PIPE_W < car.x) {
+          p.passed = true;
+          score++;
+          trophies += 1;
+          runTrophies += 1;
+          uiScoreNum.textContent = String(score);
+          uiSpeedLabel.textContent = `SPD ${(diff.speed / BASE_SPEED).toFixed(1)}x`;
+          uiTrophies.textContent = String(trophies);
+          playSfx("gate");
+          if (score > best) {
+            best = score;
+            uiBest.textContent = String(best);
+          }
+          if (score % SCENE_SHIFT_EVERY === 0) {
+            nextScene(true);
+            playSfx("chest");
+          }
+        }
+      }
+      pipes = pipes.filter(p => p.x + PIPE_W > -20);
+
+      for (const c of coins) {
+        c.x -= diff.speed;
+        c.bob += 0.09;
+        if (!c.collected) {
+          const dx = car.x - c.x;
+          const dy = car.y - (c.y + Math.sin(c.bob) * 6);
+          if (dx * dx + dy * dy < 34 * 34) {
+            c.collected = true;
+            trophies += TROPHY_COIN_VALUE;
+            runTrophies += TROPHY_COIN_VALUE;
+            uiTrophies.textContent = String(trophies);
+            playSfx("coin");
+            vibrate(20);
+            for (let i = 0; i < 8; i++) {
+              const ang = (Math.PI * 2 * i) / 8;
+              particles.push({ x: c.x, y: c.y, vx: Math.cos(ang) * 2.5, vy: Math.sin(ang) * 2.5, life: 18, color: "#ffd447", size: 4, sparkle: false });
+            }
+          }
+        }
+      }
+      coins = coins.filter(c => !c.collected && c.x > -30);
+
+      for (const pt of particles) {
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.life--;
+      }
+      particles = particles.filter(pt => pt.life > 0);
+
+      const left = car.x - 20, right = car.x + 20, top = car.y - 9, bottom = car.y + 9;
+      if (top < 0 || bottom > H - GROUND_H) { triggerCrash(); return; }
+      for (const p of pipes) {
+        if (right > p.x && left < p.x + PIPE_W && (top < p.topH || bottom > p.bottomY)) {
+          triggerCrash();
+          return;
+        }
+      }
+    }
+
+    // ---------- DRAWING ----------
+    function drawBackground() {
+      const sc = currentScene;
+      const sky = ctx.createLinearGradient(0, 0, 0, H - GROUND_H);
+      sky.addColorStop(0, sc.sky[0]); sky.addColorStop(0.55, sc.sky[1]); sky.addColorStop(1, sc.sky[2]);
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H - GROUND_H);
+
+      for (let i = 0; i < 3; i++) {
+        const lx = ((i * 190 - scrollX * 0.25) % (W + 190) + (W + 190)) % (W + 190) - 60;
+        const glow = ctx.createRadialGradient(lx, 90, 4, lx, 90, 88);
+        glow.addColorStop(0, sc.light); glow.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = glow; ctx.fillRect(lx - 88, 0, 176, 180);
+      }
+
+      ctx.fillStyle = sc.stand;
+      for (let x = -scrollX * 0.4; x < W; x += 120) {
+        ctx.fillRect(x, H - GROUND_H - 96, 100, 96);
+        ctx.fillStyle = sc.standLine;
+        for (let r = 0; r < 4; r++) ctx.fillRect(x + 8, H - GROUND_H - 82 + r * 17, 84, 3);
+        ctx.fillStyle = sc.stand;
+      }
+    }
+
+    function drawWeather() {
+      const wType = currentScene.weather;
+      if (wType === "none") return;
+      for (const d of weatherDrops) {
+        if (wType === "rain") {
+          d.x -= 4 * d.s; d.y += 14 * d.s;
+          ctx.strokeStyle = "rgba(180,220,255,0.32)"; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - 4, d.y + 12); ctx.stroke();
+        } else if (wType === "snow") {
+          d.x -= 1.2 * d.s; d.y += 2.2 * d.s;
+          ctx.fillStyle = "rgba(255,255,255,0.65)";
+          ctx.beginPath(); ctx.arc(d.x, d.y, 2 * d.s, 0, Math.PI * 2); ctx.fill();
+        } else if (wType === "dust") {
+          d.x -= 5.5 * d.s; d.y += 0.4 * d.s;
+          ctx.fillStyle = "rgba(255,210,140,0.28)"; ctx.fillRect(d.x, d.y, 8 * d.s, 2);
+        }
+        if (d.y > H - GROUND_H || d.x < -10) { d.x = Math.random() * (W + 40); d.y = -10; }
+      }
+    }
+
+    function drawBarrier(x, y, h, isTop) {
+      if (h <= 0) return;
+      const sc = currentScene;
+      ctx.fillStyle = sc.barrier; ctx.fillRect(x, y, PIPE_W, h);
+      const stripeH = 18;
+      for (let sy = y; sy < y + h; sy += stripeH) {
+        const sh = Math.min(stripeH, y + h - sy);
+        ctx.fillStyle = Math.floor((sy - y) / stripeH) % 2 === 0 ? sc.stripeA : sc.stripeB;
+        ctx.fillRect(x + 4, sy, 10, sh);
+        ctx.fillRect(x + PIPE_W - 14, sy, 10, sh);
+      }
+      const capY = isTop ? y + h - 22 : y;
+      ctx.fillStyle = "#161820"; ctx.fillRect(x - 5, capY, PIPE_W + 10, 22);
+      ctx.strokeStyle = sc.capBorder; ctx.lineWidth = 2; ctx.strokeRect(x - 5, capY, PIPE_W + 10, 22);
+    }
+
+    function drawCoin(c) {
+      const cy = c.y + Math.sin(c.bob) * 6;
+      ctx.save(); ctx.translate(c.x, cy);
+      ctx.shadowColor = "#ffd447"; ctx.shadowBlur = 12;
+      ctx.fillStyle = "#ffd447"; ctx.beginPath(); ctx.arc(0, 0, c.r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#b87700"; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.shadowBlur = 0; ctx.font = "14px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("🏆", 0, 1); ctx.restore();
+    }
+
+    function drawGround() {
+      const sc = currentScene, gy = H - GROUND_H, kerbW = 24;
+      for (let x = -scrollX; x < W + kerbW; x += kerbW) {
+        ctx.fillStyle = Math.round((x + scrollX) / kerbW) % 2 === 0 ? sc.kerbA : sc.kerbB;
+        ctx.fillRect(x, gy, kerbW, 12);
+      }
+      ctx.fillStyle = sc.road; ctx.fillRect(0, gy + 12, W, GROUND_H - 12);
+      ctx.fillStyle = sc.lane;
+      for (let x = -scrollX; x < W + 48; x += 48) ctx.fillRect(x, gy + 40, 26, 4);
+    }
+
+    function drawCarOn(targetCtx, x, y, angle, skin, scale = 1, boost = false) {
+      targetCtx.save();
+      targetCtx.translate(x, y);
+      targetCtx.scale(scale, scale);
+      targetCtx.rotate(angle);
+
+      if (boost) {
+        targetCtx.fillStyle = "#ffb703";
+        targetCtx.beginPath();
+        targetCtx.moveTo(-24, -4); targetCtx.lineTo(-42 - Math.random() * 10, 1); targetCtx.lineTo(-24, 6);
+        targetCtx.closePath(); targetCtx.fill();
+      }
+
+      targetCtx.fillStyle = "#111"; targetCtx.fillRect(-26, -12, 8, 12);
+      targetCtx.fillStyle = skin.body; targetCtx.fillRect(-28, -14, 12, 4);
+      targetCtx.fillStyle = "#111"; targetCtx.fillRect(-20, 4, 42, 4);
+
+      targetCtx.fillStyle = skin.body;
+      targetCtx.beginPath();
+      targetCtx.moveTo(-22, 4); targetCtx.lineTo(-20, -4); targetCtx.lineTo(-4, -7);
+      targetCtx.lineTo(10, -4); targetCtx.lineTo(28, 3); targetCtx.lineTo(26, 6); targetCtx.lineTo(-22, 6);
+      targetCtx.closePath(); targetCtx.fill();
+
+      targetCtx.fillStyle = skin.stripe; targetCtx.fillRect(-10, -1, 18, 3);
+
+      targetCtx.fillStyle = "#111";
+      targetCtx.beginPath(); targetCtx.moveTo(20, 2); targetCtx.lineTo(31, 4); targetCtx.lineTo(28, 7); targetCtx.lineTo(18, 7); targetCtx.closePath(); targetCtx.fill();
+
+      targetCtx.fillStyle = skin.helmet;
+      targetCtx.beginPath(); targetCtx.arc(-2, -6, 4.5, 0, Math.PI * 2); targetCtx.fill();
+
+      const drawWheel = (wx, wy, r) => {
+        targetCtx.fillStyle = "#111"; targetCtx.beginPath(); targetCtx.arc(wx, wy, r, 0, Math.PI * 2); targetCtx.fill();
+        targetCtx.strokeStyle = skin.rim; targetCtx.lineWidth = 1.5;
+        targetCtx.beginPath(); targetCtx.arc(wx, wy, r - 2.5, 0, Math.PI * 2); targetCtx.stroke();
+      };
+      drawWheel(-14, 7, 7.2); drawWheel(15, 7, 6.5);
+      targetCtx.restore();
+    }
+
+    function drawSparkle(pt) {
+      ctx.save();
+      ctx.translate(pt.x, pt.y);
+      ctx.fillStyle = pt.color;
+      const r = pt.size;
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 1.4);
+      ctx.lineTo(r * 0.45, -r * 0.45);
+      ctx.lineTo(r * 1.4, 0);
+      ctx.lineTo(r * 0.45, r * 0.45);
+      ctx.lineTo(0, r * 1.4);
+      ctx.lineTo(-r * 0.45, r * 0.45);
+      ctx.lineTo(-r * 1.4, 0);
+      ctx.lineTo(-r * 0.45, -r * 0.45);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function draw() {
+      drawBackground();
+      for (const p of pipes) { drawBarrier(p.x, 0, p.topH, true); drawBarrier(p.x, p.bottomY, H - GROUND_H - p.bottomY, false); }
+      for (const c of coins) drawCoin(c);
+      for (const pt of particles) {
+        ctx.globalAlpha = Math.max(0, pt.life / 26);
+        if (pt.sparkle) drawSparkle(pt);
+        else { ctx.fillStyle = pt.color; ctx.fillRect(pt.x, pt.y, pt.size, pt.size); }
+      }
+      ctx.globalAlpha = 1;
+      drawWeather();
+      drawGround();
+      drawCarOn(ctx, car.x, car.y, car.angle, getSkin(equippedId), 1, car.boostTimer > 0 && state === "playing");
+      if (flashAlpha > 0) { ctx.fillStyle = `rgba(255,255,255,${flashAlpha})`; ctx.fillRect(0, 0, W, H); }
+    }
+
+    // ---------- GARAGE & INDEX ----------
+    const previewCanvas = document.getElementById("previewCanvas");
+    const pCtx = previewCanvas.getContext("2d");
+
+    function renderGarage() {
+      const skin = getSkin(equippedId);
+      document.getElementById("previewName").textContent = skin.name;
+      document.getElementById("previewEffect").textContent = `${skin.rarity.toUpperCase()} • ${skin.effect}`;
+      const grid = document.getElementById("garageGrid");
+      grid.innerHTML = "";
+      SKINS.filter(s => unlocked.includes(s.id)).forEach(s => {
+        const card = document.createElement("div");
+        card.className = `skin-card ${s.id === equippedId ? "equipped" : ""}`;
+        card.innerHTML = `${s.id === equippedId ? '<div class="equipped-badge">EQUIPPED</div>' : ""}<div class="swatch" style="background:${s.swatch};"></div><div class="skin-name">${s.name}</div><div class="rarity-tag r-${s.rarity}">${s.rarity}</div>`;
+        card.onclick = () => { equippedId = s.id; saveData(); renderGarage(); playSfx("click"); };
+        grid.appendChild(card);
+      });
+    }
+
+    function renderIndex() {
+      document.getElementById("indexCount").textContent = `(${unlocked.length}/${SKINS.length})`;
+      const grid = document.getElementById("indexGrid");
+      grid.innerHTML = "";
+      const list = indexFilter === "all" ? SKINS : SKINS.filter(s => s.rarity === indexFilter);
+      list.forEach(s => {
+        const isOwned = unlocked.includes(s.id);
+        const card = document.createElement("div");
+        card.className = `skin-card ${isOwned ? "" : "locked"}`;
+        card.innerHTML = `<div class="swatch" style="background:${isOwned ? s.swatch : "#1d2230"};">${isOwned ? "" : "🔒"}</div><div class="skin-name">${isOwned ? s.name : "???"}</div><div class="rarity-tag r-${s.rarity}">${s.rarity}</div><div style="font-size:10px;color:#9aa0b0;">${s.effect}</div>`;
+        grid.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll("#indexFilters .filter-chip").forEach(chip => {
+      chip.onclick = () => {
+        playSfx("click");
+        document.querySelectorAll("#indexFilters .filter-chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        indexFilter = chip.dataset.filter;
+        renderIndex();
+      };
+    });
+
+    // ---------- CHEST ----------
+    function rollSkin() {
+      const total = Object.values(RARITY_WEIGHTS).reduce((a, b) => a + b, 0);
+      let r = Math.random() * total, chosen = "common";
+      for (const rar of RARITY_ORDER) { r -= RARITY_WEIGHTS[rar]; if (r <= 0) { chosen = rar; break; } }
+      const pool = SKINS.filter(s => s.rarity === chosen);
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    const btnOpenChest = document.getElementById("btnOpenChest");
+    const chestIcon = document.getElementById("chestIcon");
+    const rewardCard = document.getElementById("rewardCard");
+    let opening = false;
+
+    btnOpenChest.onclick = () => {
+      ensureAudio();
+      if (opening) return;
+      if (trophies < CRATE_COST) {
+        playSfx("crash");
+        btnOpenChest.textContent = `NEED ${CRATE_COST} 🏆!`;
+        setTimeout(() => btnOpenChest.textContent = `OPEN CRATE — ${CRATE_COST} 🏆`, 900);
+        return;
+      }
+      opening = true;
+      trophies -= CRATE_COST;
+      saveData();
+      rewardCard.classList.remove("show");
+      chestIcon.classList.add("shake");
+      playSfx("click");
+      vibrate(30);
+
+      setTimeout(() => {
+        chestIcon.classList.remove("shake");
+        const drop = rollSkin();
+        const isNew = !unlocked.includes(drop.id);
+        if (isNew) { unlocked.push(drop.id); playSfx("chest"); vibrate([25, 30, 50]); }
+        else { trophies += DUPLICATE_REFUND; playSfx("coin"); }
+        saveData();
+
+        const rTag = document.getElementById("rewardRarity");
+        rTag.className = `rarity-tag r-${drop.rarity}`; rTag.textContent = drop.rarity;
+        document.getElementById("rewardSwatch").style.background = drop.swatch;
+        document.getElementById("rewardName").textContent = drop.name;
+        document.getElementById("rewardStatus").textContent = isNew ? "NEW SKIN UNLOCKED!" : `DUPLICATE — REFUNDED +${DUPLICATE_REFUND} 🏆`;
+        rewardCard.classList.add("show");
+        opening = false;
+      }, 650);
+    };
+
+    // ---------- SETTINGS & RESET ----------
+    function syncToggle(btn, val) {
+      btn.textContent = val ? "ON" : "OFF";
+      btn.className = `toggle-btn ${val ? "on" : "off"}`;
+    }
+    function syncSettingsUI() {
+      syncToggle(document.getElementById("toggleSound"), settings.sound);
+      syncToggle(document.getElementById("toggleSfx"), settings.sfx);
+      syncToggle(document.getElementById("toggleMusic"), settings.music);
+      syncToggle(document.getElementById("toggleVibe"), settings.vibe);
+    }
+    syncSettingsUI();
+
+    document.getElementById("toggleSound").onclick = () => { settings.sound = !settings.sound; saveData(); playSfx("click"); };
+    document.getElementById("toggleSfx").onclick = () => { settings.sfx = !settings.sfx; saveData(); playSfx("click"); };
+    document.getElementById("toggleMusic").onclick = () => { ensureAudio(); settings.music = !settings.music; saveData(); playSfx("click"); };
+    document.getElementById("toggleVibe").onclick = () => { settings.vibe = !settings.vibe; saveData(); playSfx("click"); vibrate(25); };
+
+    document.getElementById("btnResetData").onclick = () => {
+      playSfx("click");
+      const note = document.getElementById("resetNote");
+      if (!resetArmed) {
+        resetArmed = true;
+        note.textContent = "Tap again to permanently wipe trophies, best score & skins.";
+        return;
+      }
+      localStorage.clear();
+      trophies = 25; best = 0; unlocked = ["crimson"]; equippedId = "crimson";
+      settings = { sound: true, sfx: true, music: true, vibe: true };
+      uiLastScore.textContent = "";
+      resetArmed = false;
+      note.textContent = "Save data reset.";
+      saveData();
+      playSfx("crash");
+    };
+
+    // ---------- UI WIRING ----------
+    document.getElementById("btnStart").onclick = startRace;
+    document.getElementById("btnGarage").onclick = () => { ensureAudio(); playSfx("click"); renderGarage(); document.getElementById("garageModal").classList.remove("hidden"); };
+    document.getElementById("btnChest").onclick = () => { ensureAudio(); playSfx("click"); rewardCard.classList.remove("show"); document.getElementById("chestModal").classList.remove("hidden"); };
+    document.getElementById("btnIndex").onclick = () => { ensureAudio(); playSfx("click"); renderIndex(); document.getElementById("indexModal").classList.remove("hidden"); };
+    document.getElementById("btnSettings").onclick = () => { ensureAudio(); playSfx("click"); resetArmed = false; document.getElementById("resetNote").textContent = ""; document.getElementById("settingsModal").classList.remove("hidden"); };
+    document.querySelectorAll("[data-close]").forEach(btn => {
+      btn.onclick = () => { playSfx("click"); document.getElementById(btn.dataset.close).classList.add("hidden"); };
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space" || e.code === "ArrowUp") { e.preventDefault(); if (state === "playing") flap(); }
+    });
+    canvas.addEventListener("pointerdown", (e) => { if (state === "playing") { e.preventDefault(); flap(); } });
+
+    function loop() {
+      update(); draw();
+      if (!document.getElementById("garageModal").classList.contains("hidden")) {
+        pCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+        drawCarOn(pCtx, 160, 58, Math.sin(Date.now() * 0.004) * 0.06, getSkin(equippedId), 2.15, true);
+      }
+      requestAnimationFrame(loop);
+    }
+    loop();
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
