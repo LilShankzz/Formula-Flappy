@@ -10,3 +10,4 @@ Formula style flappy game or summin
 5. Confirm the name and tap **Add**.
 
 The page is installable as a home-screen app, including offline caching after its first successful load.
+https://github.com/LilShankzz/Formula-Flappy
